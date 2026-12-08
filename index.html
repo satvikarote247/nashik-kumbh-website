@@ -387,32 +387,46 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-orange-50 rounded-2xl p-4 border border-orange-200">
         <div class="space-y-2">
-          <div class="text-xs font-extrabold text-orange-900">Direct Cloud Build Download</div>
-          <p class="text-[11px] text-stone-600 leading-relaxed">Get the latest verified Android APK build directly from the official GitHub Actions release pipeline.</p>
-          <a id="apk-direct-link" href="https://github.com/satvikarote247/nashik-kumbh-pilgrim-app/actions" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl saffron-grad text-white text-xs font-black shadow">
+          <div class="text-xs font-extrabold text-orange-900">Direct 1-Click Android APK</div>
+          <p class="text-[11px] text-stone-600 leading-relaxed">Downloads <strong>NashikKumbhSahayak-v4.2.apk</strong> directly to your device—no login, no ZIP, no extra files.</p>
+          <a id="apk-direct-link" href="https://satvikarote247.github.io/nashik-kumbh-website/NashikKumbhSahayak-v4.2.apk" download="NashikKumbhSahayak-v4.2.apk" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl saffron-grad text-white text-xs font-black shadow">
             <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Open APK Download</span>
+            <span>Download APK Now</span>
           </a>
         </div>
         <div class="flex flex-col items-center text-center space-y-1.5">
           <div id="download-qr-box" class="bg-white p-2 rounded-2xl border border-orange-200 shadow-sm"></div>
-          <div class="text-[10px] font-extrabold text-stone-600">Scan on Phone Camera</div>
+          <div class="text-[10px] font-extrabold text-stone-600">Scan to Auto-Download on Phone</div>
         </div>
       </div>
 
       <div class="space-y-2 text-xs text-stone-700">
         <div class="font-black text-stone-900">Quick 3-Step Android Install:</div>
         <ol class="list-decimal list-inside space-y-1">
-          <li>Open the latest green <strong>build-android</strong> run and tap <strong>NashikKumbh-APK</strong> under Artifacts.</li>
-          <li>Unzip the downloaded file and tap <strong>app-debug.apk</strong> on your Android phone.</li>
+          <li>Tap <strong>Download APK Now</strong> (or scan the QR code) to download <strong>NashikKumbhSahayak-v4.2.apk</strong>.</li>
+          <li>Open your phone's Downloads notification and tap the downloaded <strong>.apk</strong> file.</li>
           <li>Allow <em>Install from this source</em> if prompted, then launch—works offline immediately!</li>
         </ol>
       </div>
     </div>
   </div>
 
+  <!-- AUTO-DOWNLOAD TOAST -->
+  <div id="download-toast" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto z-50 max-w-sm rounded-2xl bg-stone-900 text-white px-4 py-3.5 shadow-2xl border border-orange-500/40 flex items-start gap-3">
+    <div class="w-8 h-8 rounded-xl saffron-grad flex items-center justify-center shrink-0">
+      <i data-lucide="download" class="w-4 h-4 text-white"></i>
+    </div>
+    <div class="flex-1 min-w-0 text-xs">
+      <div class="font-black text-amber-300">Downloading Android APK...</div>
+      <div class="text-stone-300 mt-0.5">NashikKumbhSahayak-v4.2.apk started downloading. Tap the file on Android to install.</div>
+      <button id="toast-qr-btn" type="button" class="mt-1.5 text-[11px] font-extrabold text-orange-300 hover:underline">Need phone QR or install steps?</button>
+    </div>
+    <button id="close-toast-btn" type="button" class="text-stone-400 hover:text-white text-sm font-black">✕</button>
+  </div>
+
   <script>
-    const APK_PAGE_URL = 'https://github.com/satvikarote247/nashik-kumbh-pilgrim-app/actions';
+    const APK_FILENAME = 'NashikKumbhSahayak-v4.2.apk';
+    const APK_PAGE_URL = 'https://satvikarote247.github.io/nashik-kumbh-website/' + APK_FILENAME;
 
     const FEATURES = [
       { cat: 'Safety', icon: 'activity', title: 'Live 7-Zone Crowd Traffic Meter', desc: '3-light Green/Orange/Red signals and fill bars for Ramkund, Panchavati, Kalaram, Tapovan, Godavari Ghat, Sadhugram & Trimbakeshwar synced live with Control Room.', why: 'Helps families avoid stampede bottlenecks before walking into crowded lanes.' },
@@ -603,11 +617,35 @@
       document.getElementById('download-modal').classList.add('hidden');
     }
 
+    let toastTimer = null;
+    function triggerDirectApkDownload() {
+      const a = document.createElement('a');
+      const isSameHost = location.hostname === 'satvikarote247.github.io';
+      a.href = isSameHost ? ('./' + APK_FILENAME) : APK_PAGE_URL;
+      a.setAttribute('download', APK_FILENAME);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      const toast = document.getElementById('download-toast');
+      toast.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 8000);
+    }
+
     // WIRE ALL EVENTS
-    document.getElementById('nav-download-btn').addEventListener('click', openDownloadModal);
-    document.getElementById('hero-download-btn').addEventListener('click', openDownloadModal);
+    document.getElementById('nav-download-btn').addEventListener('click', triggerDirectApkDownload);
+    document.getElementById('hero-download-btn').addEventListener('click', triggerDirectApkDownload);
+    document.getElementById('sec-download-btn').addEventListener('click', triggerDirectApkDownload);
     document.getElementById('hero-qr-btn').addEventListener('click', openDownloadModal);
-    document.getElementById('sec-download-btn').addEventListener('click', openDownloadModal);
+    document.getElementById('toast-qr-btn').addEventListener('click', () => {
+      document.getElementById('download-toast').classList.add('hidden');
+      openDownloadModal();
+    });
+    document.getElementById('close-toast-btn').addEventListener('click', () => {
+      document.getElementById('download-toast').classList.add('hidden');
+    });
     document.getElementById('close-modal-btn').addEventListener('click', closeDownloadModal);
     document.getElementById('download-modal').addEventListener('click', e => {
       if (e.target.id === 'download-modal') closeDownloadModal();
